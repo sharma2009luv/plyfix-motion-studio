@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Motion stack: GSAP + ScrollTrigger for scroll-driven animation, Lenis for smooth scrolling (driven from the GSAP ticker in `src/components/site/SmoothScroll.tsx`). Why: one clock for every animation, so scroll scenes never drift.
+- Pinned scroll scenes compute every transform as a pure function of scroll progress (helpers in `src/lib/scroll-math.ts`) and write styles through refs, not React state. Why: scenes must reverse exactly and stay at 60fps.
+- Page copy and business facts live in `src/lib/site.ts`; section components in `src/components/site/`. Why: copy changes never touch animation code.

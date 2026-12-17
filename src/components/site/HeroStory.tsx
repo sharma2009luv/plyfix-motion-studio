@@ -2,7 +2,8 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ArrowRight, BadgeCheck, Droplet, Hammer, IndianRupee, MapPin, PaintRoller, Wallet, Zap } from "lucide-react";
 import boxOpen from "@/assets/toolbox-open.webp.asset.json";
-import boxClosed from "@/assets/toolbox-closed.webp.asset.json";
+import lidInsideImg from "@/assets/toolbox-lid-inside.webp.asset.json";
+import lidFrontImg from "@/assets/toolbox-lid-front.webp.asset.json";
 import { TOOLS, SITE } from "@/lib/site";
 import { scrollToTarget } from "@/lib/lenis-store";
 import { clamp, easeInCubic, easeInOutCubic, easeOutCubic, lerp, seg, smooth } from "@/lib/scroll-math";
@@ -12,6 +13,8 @@ const TAU = Math.PI * 2;
 const N = TOOLS.length;
 /** Where the front rim of the open box sits, as a fraction of the image height. */
 const RIM = 0.596;
+/** Where the hinge sits, as a fraction of the image height: the body is drawn below it, the lid above. */
+const HINGE = 0.48;
 
 const TRADES = [
   { icon: Droplet, label: "Plumbing" },
@@ -33,7 +36,11 @@ const BADGES = [
  */
 export function HeroStory({ ready }: { ready: boolean }) {
   const story = useRef<HTMLElement>(null);
-  const closed = useRef<HTMLImageElement>(null);
+  const lidRig = useRef<HTMLDivElement>(null);
+  const lidStage = useRef<HTMLDivElement>(null);
+  const lid = useRef<HTMLDivElement>(null);
+  const lidInside = useRef<HTMLImageElement>(null);
+  const lidFront = useRef<HTMLImageElement>(null);
   const back = useRef<HTMLImageElement>(null);
   const front = useRef<HTMLImageElement>(null);
   const tools = useRef<(HTMLImageElement | null)[]>([]);
@@ -117,7 +124,7 @@ export function HeroStory({ ready }: { ready: boolean }) {
       const x1 = W / 2;
       const y1 = mobile ? H * 0.5 + bh * 0.75 : H / 2 + 150 * u;
       const s = lerp(1, mobile ? 0.86 : 0.8, k) * (1 - 0.25 * out);
-      const open = smooth(seg(p, 0.06, 0.15));
+      const open = easeInOutCubic(seg(p, 0.035, 0.155));
       const cx = lerp(x0, x1, k) + pointer.x * 14 * u;
       const cy =
         lerp(y0, y1, k) + Math.sin(t * 1.1) * 6 * u - intro.current.drop * H * 0.9 + pointer.y * 8 * u + out * H * 0.12;
@@ -125,14 +132,26 @@ export function HeroStory({ ready }: { ready: boolean }) {
       const tilt = Math.sin(t * 0.7) * 1.2 - intro.current.drop * 14;
       const boxT = `translate3d(${cx - bw / 2}px, ${cy - bh / 2}px, 0) rotate(${tilt}deg) scale(${s * pop})`;
       const boxAlpha = intro.current.alpha * (1 - out);
-      for (const img of [closed.current, back.current, front.current]) {
+      for (const img of [back.current, front.current]) {
         if (!img) continue;
         img.style.width = `${bw}px`;
         img.style.transform = boxT;
+        img.style.opacity = String(boxAlpha);
       }
-      if (closed.current) closed.current.style.opacity = String(open >= 0.999 ? 0 : boxAlpha);
-      if (back.current) back.current.style.opacity = String(open * boxAlpha);
-      if (front.current) front.current.style.opacity = String(open * boxAlpha);
+      // The lid is a real hinged tray: it swings up from flat on the box to standing open.
+      if (lidRig.current && lidStage.current && lid.current) {
+        lidRig.current.style.width = `${bw}px`;
+        lidRig.current.style.height = `${bh}px`;
+        lidRig.current.style.transform = boxT;
+        lidRig.current.style.opacity = String(boxAlpha);
+        lidStage.current.style.transform = `scale(${bw / 1200})`;
+        lid.current.style.transform = `rotateX(${-90 * (1 - open)}deg)`;
+        if (lidInside.current) lidInside.current.style.filter = `brightness(${lerp(0.4, 1, smooth(open))})`;
+        if (lidFront.current) {
+          lidFront.current.style.opacity = String(1 - seg(open, 0.82, 1));
+          lidFront.current.style.filter = `brightness(${lerp(1, 1.25, open)})`;
+        }
+      }
 
       const bws = bw * s;
       const bhs = bh * s;
@@ -266,8 +285,64 @@ export function HeroStory({ ready }: { ready: boolean }) {
         />
 
         {/* the box and its tools, interleaved by z-index */}
-        <img ref={closed} src={boxClosed.url} alt="" width={1200} height={900} fetchPriority="high" className={layer} style={{ zIndex: 9, opacity: 0 }} />
-        <img ref={back} src={boxOpen.url} alt="" width={1200} height={900} className={layer} style={{ zIndex: 10, opacity: 0 }} />
+        <img
+          ref={back}
+          src={boxOpen.url}
+          alt=""
+          width={1200}
+          height={900}
+          fetchPriority="high"
+          className={layer}
+          style={{ zIndex: 9, opacity: 0, clipPath: `inset(${HINGE * 100}% 0 0 0)` }}
+        />
+        <div ref={lidRig} aria-hidden className={layer} style={{ zIndex: 10, opacity: 0 }}>
+          <div
+            ref={lidStage}
+            className="absolute left-0 top-0 origin-top-left"
+            style={{ width: 1200, height: 900, perspective: "3362px", perspectiveOrigin: "600px -416px" }}
+          >
+            <div
+              ref={lid}
+              className="absolute"
+              style={{
+                left: 118,
+                top: 40,
+                width: 964,
+                height: 392,
+                transformOrigin: "50% 100%",
+                transformStyle: "preserve-3d",
+                transform: "rotateX(-90deg)",
+              }}
+            >
+              {/* outside of the lid, seen from above while it is shut */}
+              <div
+                className="absolute inset-0 rounded-[14px]"
+                style={{
+                  transform: "translateZ(-68px) rotateY(180deg)",
+                  backfaceVisibility: "hidden",
+                  background:
+                    "linear-gradient(to bottom, rgb(226 22 26), rgb(210 24 26) 22%, rgb(204 23 26) 70%, rgb(188 18 22))",
+                }}
+              />
+              {/* front edge of the lid */}
+              <img
+                ref={lidFront}
+                src={lidFrontImg.url}
+                alt=""
+                className="absolute left-0 top-0 max-w-none"
+                style={{ width: 964, height: 68, transformOrigin: "50% 0", transform: "rotateX(-90deg) translateY(68px) scaleY(-1)" }}
+              />
+              {/* inside of the lid */}
+              <img
+                ref={lidInside}
+                src={lidInsideImg.url}
+                alt=""
+                className="absolute inset-0 size-full max-w-none"
+                style={{ backfaceVisibility: "hidden" }}
+              />
+            </div>
+          </div>
+        </div>
         {TOOLS.map((tool, i) => (
           <img
             key={tool.key}

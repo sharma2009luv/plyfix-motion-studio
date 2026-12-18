@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { FAQS } from "@/lib/site";
+import { FAQS, type FaqItem } from "@/lib/site";
 
-export function Faq() {
+export function Faq({ items = FAQS }: { items?: FaqItem[] }) {
   const [open, setOpen] = useState<number>(0);
   return (
     <section id="faq" className="relative bg-cream py-24 text-ink md:py-36">
@@ -19,7 +19,7 @@ export function Faq() {
         </div>
 
         <ul>
-          {FAQS.map((f, i) => {
+          {items.map((f, i) => {
             const isOpen = open === i;
             return (
               <li key={f.q} data-reveal className="border-t border-burgundy/20 last:border-b">

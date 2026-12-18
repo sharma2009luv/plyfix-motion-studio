@@ -1,12 +1,12 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Link } from "@tanstack/react-router";
 import { ArrowRight, MessageCircle, Phone } from "lucide-react";
 import wrench from "@/assets/tool-wrench.webp.asset.json";
 import hammer from "@/assets/tool-hammer.webp.asset.json";
 import roller from "@/assets/tool-roller.webp.asset.json";
 import { LEGAL, NAV_LINKS, SITE, waLink } from "@/lib/site";
-import { scrollToTarget } from "@/lib/lenis-store";
 import { Logo } from "./Logo";
 import { Magnetic } from "./Magnetic";
 
@@ -129,13 +129,13 @@ export function Closing() {
             <p className="eyebrow text-cream/50">Explore</p>
             <ul className="mt-4 space-y-2">
               {NAV_LINKS.map((l) => (
-                <li key={l.target}>
-                  <button
-                    onClick={() => scrollToTarget(l.target)}
-                    className="text-cream/85 underline-offset-4 transition-all duration-300 hover:translate-x-1 hover:underline"
+                <li key={l.to}>
+                  <Link
+                    to={l.to}
+                    className="inline-block text-cream/85 underline-offset-4 transition-all duration-300 hover:translate-x-1 hover:underline"
                   >
                     {l.label}
-                  </button>
+                  </Link>
                 </li>
               ))}
             </ul>

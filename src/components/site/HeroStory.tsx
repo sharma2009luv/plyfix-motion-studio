@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
-import { ArrowRight, BadgeCheck, Droplet, Hammer, IndianRupee, MapPin, PaintRoller, Wallet, Zap } from "lucide-react";
+import { ArrowRight, BadgeCheck, Drill, Droplet, Hammer, IndianRupee, MapPin, Wallet, Zap } from "lucide-react";
 import boxOpen from "@/assets/toolbox-open.webp.asset.json";
 import lidInsideImg from "@/assets/toolbox-lid-inside.webp.asset.json";
 import lidFrontImg from "@/assets/toolbox-lid-front.webp.asset.json";
@@ -20,7 +20,7 @@ const TRADES = [
   { icon: Droplet, label: "Plumbing" },
   { icon: Zap, label: "Electrical" },
   { icon: Hammer, label: "Carpentry" },
-  { icon: PaintRoller, label: "Painting" },
+  { icon: Drill, label: "Installation" },
 ];
 
 const BADGES = [
@@ -179,7 +179,7 @@ export function HeroStory({ ready }: { ready: boolean }) {
       for (let i = 0; i < N; i++) {
         const img = tools.current[i];
         if (!img) continue;
-        const start = 0.15 + i * 0.036;
+        const start = 0.15 + i * 0.05;
         const e = easeOutCubic(seg(p, start, start + 0.11));
         const a = theta + (i * TAU) / N;
         const z = Math.cos(a);
@@ -452,7 +452,7 @@ export function HeroStory({ ready }: { ready: boolean }) {
         {/* beat 3: each tool names its trade as it passes the front */}
         <div ref={beat3} className="absolute inset-x-0 top-24 z-30 px-5 text-center will-move" style={{ opacity: 0, visibility: "hidden" }}>
           <p className="eyebrow text-cream/70">
-            <span ref={labelNum}>01 / 08</span>
+            <span ref={labelNum}>01 / 06</span>
           </p>
           <div className="mt-2 overflow-hidden">
             <span ref={labelTrade} className="block font-display text-[clamp(2.6rem,7vw,6rem)] text-cream">

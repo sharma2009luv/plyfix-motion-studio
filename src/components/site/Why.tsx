@@ -58,15 +58,6 @@ export function Why() {
         stagger: 0.12,
         scrollTrigger: { trigger: "[data-why-points]", start: "top 82%" },
       });
-      gsap.from("[data-why-stat]", {
-        y: 80,
-        autoAlpha: 0,
-        rotate: 4,
-        duration: 1,
-        ease: "expo.out",
-        stagger: 0.1,
-        scrollTrigger: { trigger: "[data-why-stats]", start: "top 88%" },
-      });
       gsap.to("[data-why-badge]", {
         rotate: 360,
         ease: "none",
@@ -148,24 +139,6 @@ export function Why() {
         </div>
       </div>
 
-      <div data-why-stats className="mx-auto grid max-w-[1440px] grid-cols-2 gap-3 px-5 pb-24 md:gap-5 md:px-12 md:pb-36 lg:grid-cols-4">
-        {WHY.stats.map((s) => (
-          <div
-            key={s.value}
-            data-why-stat
-            data-cursor
-            className="group relative overflow-hidden rounded-3xl bg-burgundy p-6 text-cream transition-transform duration-500 hover:-translate-y-2 md:p-8"
-          >
-            <span
-              aria-hidden
-              className="absolute inset-y-0 left-0 w-1/3 bg-cream/15 opacity-0 group-hover:opacity-100"
-              style={{ animation: "shine 1.4s ease-in-out infinite" }}
-            />
-            <p className="font-display text-4xl md:text-6xl">{s.value}</p>
-            <p className="mt-3 text-sm text-cream/75 md:text-base">{s.label}</p>
-          </div>
-        ))}
-      </div>
     </section>
   );
 }

@@ -11,6 +11,7 @@ import { Why } from "@/components/site/Why";
 import { Process } from "@/components/site/Process";
 import { Area } from "@/components/site/Area";
 import { Faq } from "@/components/site/Faq";
+import { ContactSection } from "@/components/site/ContactSection";
 import { Closing } from "@/components/site/Closing";
 import { Reveals } from "@/components/site/Reveals";
 import { FloatingActions } from "@/components/site/FloatingActions";
@@ -49,6 +50,7 @@ function Index() {
         <Process />
         <Area />
         <Faq />
+        <ContactSection sourcePage="/" />
       </main>
       <Closing />
       <FloatingActions ready={ready} />

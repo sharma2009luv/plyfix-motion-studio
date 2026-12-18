@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { SERVICES } from "@/lib/site";
 import { clamp, easeInOutCubic, lerp } from "@/lib/scroll-math";
@@ -101,7 +102,7 @@ export function ServicesWheel() {
   }, []);
 
   return (
-    <section ref={root} id="services" className="relative h-[420vh] bg-oxblood">
+    <section ref={root} id="services" className="relative h-[320vh] bg-oxblood">
       <div className="sticky top-0 h-[100svh] overflow-hidden grain">
         <div className="absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_100%,oklch(0.345_0.125_19/0.9),transparent_70%)]" />
 
@@ -123,9 +124,10 @@ export function ServicesWheel() {
         <div ref={hub} className="absolute left-1/2 z-10">
           <div ref={ringDeco} aria-hidden className="absolute left-0 rounded-full border border-dashed border-cream/15" />
           {SERVICES.map((s, i) => (
-            <a
+            <Link
               key={s.name}
-              href={s.href}
+              to="/services"
+              hash={s.slug}
               ref={(node) => {
                 cards.current[i] = node;
               }}
@@ -156,7 +158,7 @@ export function ServicesWheel() {
                   <p className="mt-2 text-sm leading-snug text-cream/80">{s.text}</p>
                 </div>
               </div>
-            </a>
+            </Link>
           ))}
         </div>
 
